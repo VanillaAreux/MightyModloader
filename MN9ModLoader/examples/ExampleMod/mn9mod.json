@@ -1,0 +1,10 @@
+{
+  "id": "example-mod",
+  "name": "Example Mod",
+  "version": "1.0.0",
+  "author": "Mod Author",
+  "description": "Template manifest for a Mighty No. 9 replacement mod.",
+  "files": [
+    "MN9Game/CookedPCConsole/Example.upk"
+  ]
+}

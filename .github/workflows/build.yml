@@ -1,0 +1,61 @@
+name: Build Mighty Modloader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MightyModloader/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "MightyModloader/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows x64 executable
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore MightyModloader/src/MN9ModLoader/MN9ModLoader.csproj
+
+      - name: Publish self-contained single-file EXE
+        run: >-
+          dotnet publish MightyModloader/src/MN9ModLoader/MN9ModLoader.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output artifacts/win-x64
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mighty-Modloader-Windows-x64
+          path: artifacts/win-x64/MightyModloader.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach executable to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/win-x64/MightyModloader.exe
